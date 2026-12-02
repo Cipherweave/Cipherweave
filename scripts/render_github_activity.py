@@ -79,24 +79,27 @@ def get_data(token):
         raise ValueError('Commit pagination limit reached')
     return html, json.dumps(repos), json.dumps({'items':commits,'total_count':len(commits),'incomplete_results':False})
 
-LIGHT = dict(bg='#e7e3dc', panel='#f5f2ec', header='#eeebe4', line='#d5cec3', ink='#272722', mute='#5f5e55', grid='#dfd9ce', accent='#006e69', levels=['#e8e3d9','#c5dbd2','#8ebdb2','#41958a','#006e69'], palette=['#006e69','#80611f','#48678d','#83556a','#53643c','#797367'])
-DARK = dict(bg='#161917', panel='#1d211e', header='#222723', line='#353c36', ink='#f0eee7', mute='#b4bab1', grid='#353c36', accent='#78cbb7', levels=['#303832','#264c43','#336c5e','#4f9c8a','#88dac3'], palette=['#78cbb7','#cfb16c','#8eadce','#ca93aa','#a9bd82','#9caba1'])
+LIGHT = dict(panel='#ffffff', header='#f6f8fa', line='#d0d7de', ink='#1f2328', mute='#59636e', grid='#d8dee4', accent='#18766e', levels=['#eff2f5','#b4d8ce','#7bb8aa','#3a9083','#18766e'], palette=['#18766e','#8250df','#0969da','#9a6700','#bf3989','#59636e'])
+DARK = dict(panel='#0d1117', header='#151b23', line='#30363d', ink='#f0f6fc', mute='#9198a1', grid='#30363d', accent='#65c2b0', levels=['#212830','#224940','#327468','#49a390','#79d6c2'], palette=['#65c2b0','#ab7df8','#58a6ff','#e3b341','#f778ba','#9198a1'])
 
 def fmt(d):
     return f'{d:%b} {d.day}, {d.year}'
 
 def draw(days, repos, commits, colors, mobile):
     c = colors
-    cols = 1 if mobile else 2
-    w, h, gap, pad = 386, 232, 8, 10
-    W, H = w*cols + gap*(cols-1) + 2*pad, h*(4//cols) + gap*(4//cols-1) + 2*pad + 36
+    W, H = (400, 846) if mobile else (820, 465)
+    split = 446
+    top = 263
+    panels = ([(0,0,W,218),(0,218,W,224),(0,442,W,204),(0,646,W,200)]
+              if mobile else [(0,0,split,top),(split,0,W-split,top),
+                              (0,top,split,H-top),(split,top,W-split,H-top)])
     end = max(d for d,_ in days)
     counts = dict(days)
     start = end - timedelta(days=363)
     total = sum(n for d,n in days if d >= start)
     repo_names = Counter(item['repository']['name'] for item in commits['items'] if not item['repository'].get('private', True))
     langs = Counter(r.get('language') or 'Unclassified' for r in repos if not r['fork'])
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*2}" height="{H*2}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
            '<title id="title">GitHub activity</title>',
            f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(repo_names.values()):,} public commit search results. {sum(langs.values())} original public repositories.</desc>',
            f'<style>text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:{c["ink"]};font-variant-numeric:tabular-nums}}.muted{{fill:{c["mute"]}}}</style>']
@@ -109,26 +112,22 @@ def draw(days, repos, commits, colors, mobile):
     def line(x1,y1,x2,y2,color):
         add(f'<path d="M{x1:g} {y1:g}H{x2:g}" stroke="{color}"/>' if y1==y2 else f'<path d="M{x1:g} {y1:g}L{x2:g} {y2:g}" stroke="{color}"/>')
     def panel(i,title,meta):
-        x=pad+(i%cols)*(w+gap)
-        y=36+pad+(i//cols)*(h+gap)
+        x,y,w,h=panels[i]
         add(f'<g transform="translate({x} {y})">')
-        rect(.5,.5,w-1,h-1,c['panel'],6,c['line'])
-        rect(1,1,w-2,33,c['header'],5)
-        line(1,35,w-1,35,c['line'])
-        label(14,23,title,15,650)
-        label(w-14,23,meta,11,500,True,'end')
+        rect(0,0,w,33,c['header'])
+        line(0,33.5,w,33.5,c['line'])
+        label(14,21,title,14,650)
+        label(w-14,21,meta,10,550,True,'end')
+        return w,h
 
-    rect(.5,.5,W-1,H-1,c['bg'],8,c['line'])
-    label(pad+3,29,'GitHub activity',17,660)
-    label(W-pad-3,29,'Through '+fmt(end),12,500,True,'end')
-
-    panel(0,'Contribution trend','52 WEEKS')
+    rect(0,0,W,H,c['panel'])
+    w,h = panel(0,'Contribution trend','52 WEEKS')
     label(14,73,f'{total:,}',29,660)
     label(14,91,'Profile contributions',11,500,True)
     weeks = [sum(counts.get(start+timedelta(days=7*i+j),0) for j in range(7)) for i in range(52)]
     step = max(1, math.ceil(max(weeks)/4/25)*25) if max(weeks)>40 else max(1,math.ceil(max(weeks)/4))
     top = step*4
-    chart_x, chart_r, chart_y, base = 46, w-16, 106, 197
+    chart_x, chart_r, chart_y, base = 46, w-16, 101, h-36
     for i in range(5):
         yy=base-(base-chart_y)*i/4
         line(chart_x,yy,chart_r,yy,c['grid'])
@@ -138,53 +137,55 @@ def draw(days, repos, commits, colors, mobile):
     add(f'<path d="M{chart_x} {base} L{trace} L{chart_r} {base} Z" fill="{c["accent"]}" fill-opacity=".09"/>')
     add(f'<path d="M{trace}" fill="none" stroke="{c["accent"]}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>')
     for i in (0,13,26,39,51):
-        label(pts[i][0],216,(start+timedelta(weeks=i)).strftime('%b'),10,500,True,'middle')
+        label(pts[i][0],h-18,(start+timedelta(weeks=i)).strftime('%b'),10,500,True,'middle')
     add('</g>')
 
-    panel(1,'Contribution calendar','26 WEEKS')
+    w,h = panel(1,'Contribution calendar','26 WEEKS')
     sunday=end-timedelta(days=(end.weekday()+1)%7 + 25*7)
     cells=[(sunday+timedelta(days=7*i+j),i,j) for i in range(26) for j in range(7)]
     active=sum(bool(counts.get(day)) for day,_,_ in cells if day<=end)
     label(14,73,str(active),29,660)
     label(14,91,'Active days',11,500,True)
+    dx = (w-50)/26
+    dy = 11.5 if mobile else 15
     for j,name in ((1,'M'),(3,'W'),(5,'F')):
-        label(14,123+j*11.6,name,9,550,True)
+        label(14,123+j*dy,name,9,550,True)
     for day,i,j in cells:
         if day>end: continue
         n=counts.get(day,0)
         level=0 if not n else 1 if n<5 else 2 if n<15 else 3 if n<50 else 4
-        x,y=34+i*12.8,114+j*11.6
-        rect(x,y,10.4,9.4,c['levels'][level],1.5)
+        x,y=34+i*dx,114+j*dy
+        rect(x,y,dx-2,dy-2.4,c['levels'][level],1.5)
         if j==0 and (i==0 or 1<=day.day<=7) and (i<23 or day.day<=3):
             label(x,108,day.strftime('%b'),10,500,True)
-    label(34,215,'Daily contributions',10,500,True)
-    label(w-108,215,'0',10,500,True,'end')
+    label(34,h-15,'Daily contributions',10,500,True)
+    label(w-108,h-15,'0',10,500,True,'end')
     for i,col in enumerate(c['levels']):
-        rect(w-102+i*12,206,9,9,col,1.5)
-    label(w-14,215,'50+',10,500,True,'end')
+        rect(w-102+i*12,h-24,9,9,col,1.5)
+    label(w-14,h-15,'50+',10,500,True,'end')
     add('</g>')
 
-    panel(2,'Public commits by repository','TOP 5 · 1 YEAR')
+    w,h = panel(3,'Public commits by repo','1 YEAR')
     rows=repo_names.most_common(5)
     label(14,73,f'{sum(repo_names.values()):,}',29,660)
     label(14,91,'Commits found in GitHub public search',11,500,True)
     max_count=max((n for _,n in rows),default=1)
     for i,(name,n) in enumerate(rows):
-        y=117+i*20
+        y=109+i*17
         label(14,y,name if len(name)<=21 else name[:20]+'…',11,550)
-        rect(170,y-8,169,6,c['grid'],2)
-        rect(170,y-8,169*n/max_count,6,c['accent'],2)
+        rect(145,y-8,w-187,6,c['grid'],2)
+        rect(145,y-8,(w-187)*n/max_count,6,c['accent'],2)
         label(w-15,y,n,11,600,False,'end')
     if not rows:
         label(14,130,'No public commits found in this window.',11,500,True)
     add('</g>')
 
-    panel(3,'Repository languages','PUBLIC · NO FORKS')
+    w,h = panel(2,'Repository languages','PUBLIC REPOS')
     entries=sorted(langs.items(),key=lambda a:(-a[1],a[0]))
     if len(entries)>5:
         entries=entries[:5]+[('Other',sum(n for _,n in entries[5:]))]
     n_repo=sum(langs.values())
-    center_x, center_y, radius = 83,132,51
+    center_x, center_y, radius = 78,115,49
     circumference=2*math.pi*radius
     add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{c["grid"]}" stroke-width="12"/>')
     offset=0
@@ -194,14 +195,22 @@ def draw(days, repos, commits, colors, mobile):
         col=c['palette'][i]
         add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{col}" stroke-width="12" stroke-dasharray="{visible:.2f} {circumference-visible:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {center_x} {center_y})"/>')
         offset+=length
-        y=132+(i-(len(entries)-1)/2)*19
+        y=115+(i-(len(entries)-1)/2)*19
         add(f'<circle cx="163" cy="{y-4:g}" r="3.5" fill="{col}"/>')
         label(175,y,lang,12,500)
         label(w-15,y,n,12,600,False,'end')
-    label(center_x,136,n_repo,26,660,False,'middle')
-    label(center_x,154,'repos',11,500,True,'middle')
-    label(14,215,'One primary language per repository',10,500,True)
-    add('</g></svg>')
+    label(center_x,119,n_repo,26,660,False,'middle')
+    label(center_x,137,'repos',11,500,True,'middle')
+    label(14,h-15,'Primary language per repository · excludes forks',10,500,True)
+    add('</g>')
+    if mobile:
+        for y in (218,442,646):
+            line(0,y+.5,W,y+.5,c['line'])
+    else:
+        line(split+.5,0,split+.5,H,c['line'])
+        line(0,top+.5,W,top+.5,c['line'])
+    rect(.5,.5,W-1,H-1,'none',0,c['line'])
+    add('</svg>')
     return '\n'.join(out)+'\n'
 
 def main():
