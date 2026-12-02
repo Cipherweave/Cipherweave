@@ -8,7 +8,6 @@ import json
 import math
 import re
 from pathlib import Path
-from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 OWNER = 'Cipherweave'
@@ -84,22 +83,7 @@ def span(a,b):
     short = lambda d: f'{d:%b} {d.day}'
     return short(a) if a==b else f'{short(a)} – {short(b)}'
 
-def pull_request_outcomes(token):
-    api='https://api.github.com/search/issues'
-    base=f'author:{OWNER} is:pr is:public'
-    def count(state):
-        query=urlencode({'q':f'{base} {state}'.strip(),'per_page':1})
-        data=json.loads(request(f'{api}?{query}',token,True))
-        if data.get('incomplete_results'):
-            raise ValueError('GitHub pull request search is incomplete')
-        return int(data['total_count'])
-    total, merged, opened = (count(state) for state in ('','is:merged','is:open'))
-    closed=total-merged-opened
-    if min(merged,opened,closed)<0:
-        raise ValueError('GitHub pull request totals disagree')
-    return [('Merged',merged),('Open',opened),('Closed unmerged',closed)]
-
-def draw(days, repos, colors, mobile, pull_requests):
+def draw(days, repos, colors, mobile):
     c = colors
     W, H = (400, 1070) if mobile else (820, 510)
     split = 446
@@ -182,27 +166,22 @@ def draw(days, repos, colors, mobile, pull_requests):
     label(w-14,h-15,'50+',10,500,True,'end')
     add('</g>')
 
-    w,h = panel(3,'Pull request outcomes','PUBLIC')
-    px,py,pr=91,148,65
-    n_pr=sum(n for _,n in pull_requests)
-    full=2*math.pi*pr
-    add(f'<circle cx="{px}" cy="{py}" r="{pr}" fill="none" stroke="{c["grid"]}" stroke-width="15"/>')
-    used=0
-    palette=(c['palette'][1],c['accent'],c['mute'])
-    positive=sum(n>0 for _,n in pull_requests)
-    for i,(name,n) in enumerate(pull_requests):
-        color=palette[i]
-        if n:
-            segment=full*n/n_pr
-            length=segment if positive==1 else max(0,segment-2)
-            add(f'<circle cx="{px}" cy="{py}" r="{pr}" fill="none" stroke="{color}" stroke-width="15" stroke-dasharray="{length:.2f} {full-length:.2f}" stroke-dashoffset="{-used:.2f}" transform="rotate(-90 {px} {py})"/>')
-            used+=segment
-        y=128+i*24
-        add(f'<circle cx="183" cy="{y-4:g}" r="3.5" fill="{color}"/>')
-        label(195,y,name,12,500)
-        label(w-15,y,n,12,600,False,'end')
-    label(px,152,n_pr,30,660,False,'middle')
-    label(px,170,'PRs',11,500,True,'middle')
+    w,h = panel(3,'What I build','')
+    work = (
+        ('Cavalry','SEC filing pipelines and an MCP server', c['accent'],
+         'M7 4h9l4 4v16H7Z M16 4v5h4 M10 13h7 M10 17h7 M10 21h5'),
+        ('Cresta','Production voice agents and payment safeguards', c['palette'][2],
+         'M3 14h4l3-7 4 14 3-10 3 3h5'),
+        ('Trend Micro','Go and PostgreSQL for AI security scan results', c['palette'][1],
+         'M14 4l9 4v6c0 6-5 9-9 11-4-2-9-5-9-11V8Z M10 14l3 3 5-6'),
+    )
+    for i,(name,detail,color,icon) in enumerate(work):
+        y = 47 + i*64
+        add(f'<path d="{icon}" transform="translate(15 {y+10})" fill="none" stroke="{color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')
+        label(56,y+19,name,15,650)
+        label(56,y+38,detail,11,450,True)
+        if i<2:
+            line(14,y+54,w-14,y+54,c['grid'])
     add('</g>')
 
     w,h = panel(2,'Repository languages','PUBLIC REPOS')
@@ -246,13 +225,11 @@ def main():
     args=p.parse_args()
     token=os.getenv('GH_TOKEN','')
     html,repos=get_data(token)
-    pull_requests=pull_request_outcomes(token)
-    print('Public pull request counts:',pull_requests)
     days=Calendar(html).series()
     args.out.mkdir(parents=True,exist_ok=True)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact',pull_requests),encoding='utf-8')
+            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact'),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
