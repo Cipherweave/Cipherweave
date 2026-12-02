@@ -8,7 +8,6 @@ import json
 import math
 import re
 from pathlib import Path
-from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 OWNER = 'Cipherweave'
@@ -64,28 +63,27 @@ def get_data(token):
             break
     else:
         raise ValueError('Repository pagination limit reached')
-    query = urlencode({'q': f'author:{OWNER} author-date:{today - timedelta(days=364)}..{today} is:public','per_page':100})
-    commits = []
-    for page in range(1, 11):
-        batch = json.loads(request(f'{api}/search/commits?{query}&page={page}', token, True))
-        if batch['incomplete_results'] or batch['total_count'] > 1000:
-            raise ValueError('Commit search is incomplete')
-        commits.extend(batch['items'])
-        if len(commits) >= batch['total_count']:
-            if len({item['sha'] for item in commits}) != batch['total_count']:
-                raise ValueError('Commit search changed during pagination')
-            break
-    else:
-        raise ValueError('Commit pagination limit reached')
-    return html, json.dumps(repos), json.dumps({'items':commits,'total_count':len(commits),'incomplete_results':False})
+    return html, repos
 
 LIGHT = dict(panel='#ffffff', header='#f6f8fa', line='#d0d7de', ink='#1f2328', mute='#59636e', grid='#d8dee4', accent='#18766e', levels=['#eff2f5','#b4d8ce','#7bb8aa','#3a9083','#18766e'], palette=['#18766e','#8250df','#0969da','#9a6700','#bf3989','#59636e'])
 DARK = dict(panel='#0d1117', header='#151b23', line='#30363d', ink='#f0f6fc', mute='#9198a1', grid='#30363d', accent='#65c2b0', levels=['#212830','#224940','#327468','#49a390','#79d6c2'], palette=['#65c2b0','#ab7df8','#58a6ff','#e3b341','#f778ba','#9198a1'])
 
-def fmt(d):
-    return f'{d:%b} {d.day}, {d.year}'
+def streaks(days):
+    result = []
+    for day, count in days:
+        if count <= 0:
+            continue
+        if result and (day-result[-1][1]).days == 1:
+            result[-1] = (result[-1][0],day)
+        else:
+            result.append((day,day))
+    return result
 
-def draw(days, repos, commits, colors, mobile):
+def span(a,b):
+    short = lambda d: f'{d:%b} {d.day}'
+    return short(a) if a==b else f'{short(a)} – {short(b)}'
+
+def draw(days, repos, colors, mobile):
     c = colors
     W, H = (400, 846) if mobile else (820, 465)
     split = 446
@@ -97,11 +95,10 @@ def draw(days, repos, commits, colors, mobile):
     counts = dict(days)
     start = end - timedelta(days=363)
     total = sum(n for d,n in days if d >= start)
-    repo_names = Counter(item['repository']['name'] for item in commits['items'] if not item['repository'].get('private', True))
     langs = Counter(r.get('language') or 'Unclassified' for r in repos if not r['fork'])
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*2}" height="{H*2}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
            '<title id="title">GitHub activity</title>',
-           f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(repo_names.values()):,} public commit search results. {sum(langs.values())} original public repositories.</desc>',
+           f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(langs.values())} original public repositories.</desc>',
            f'<style>text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:{c["ink"]};font-variant-numeric:tabular-nums}}.muted{{fill:{c["mute"]}}}</style>']
 
     def add(s): out.append(s)
@@ -123,11 +120,11 @@ def draw(days, repos, commits, colors, mobile):
     rect(0,0,W,H,c['panel'])
     w,h = panel(0,'Contribution trend','52 WEEKS')
     label(14,73,f'{total:,}',29,660)
-    label(14,91,'Profile contributions',11,500,True)
+
     weeks = [sum(counts.get(start+timedelta(days=7*i+j),0) for j in range(7)) for i in range(52)]
     step = max(1, math.ceil(max(weeks)/4/25)*25) if max(weeks)>40 else max(1,math.ceil(max(weeks)/4))
     top = step*4
-    chart_x, chart_r, chart_y, base = 46, w-16, 101, h-36
+    chart_x, chart_r, chart_y, base = 46, w-16, 94, h-32
     for i in range(5):
         yy=base-(base-chart_y)*i/4
         line(chart_x,yy,chart_r,yy,c['grid'])
@@ -158,26 +155,30 @@ def draw(days, repos, commits, colors, mobile):
         rect(x,y,dx-2,dy-2.4,c['levels'][level],1.5)
         if j==0 and (i==0 or 1<=day.day<=7) and (i<23 or day.day<=3):
             label(x,108,day.strftime('%b'),10,500,True)
-    label(34,h-15,'Daily contributions',10,500,True)
+
     label(w-108,h-15,'0',10,500,True,'end')
     for i,col in enumerate(c['levels']):
         rect(w-102+i*12,h-24,9,9,col,1.5)
     label(w-14,h-15,'50+',10,500,True,'end')
     add('</g>')
 
-    w,h = panel(3,'Public commits by repo','1 YEAR')
-    rows=repo_names.most_common(5)
-    label(14,73,f'{sum(repo_names.values()):,}',29,660)
-    label(14,91,'Commits found in GitHub public search',11,500,True)
-    max_count=max((n for _,n in rows),default=1)
-    for i,(name,n) in enumerate(rows):
-        y=109+i*17
-        label(14,y,name if len(name)<=21 else name[:20]+'…',11,550)
-        rect(145,y-8,w-187,6,c['grid'],2)
-        rect(145,y-8,(w-187)*n/max_count,6,c['accent'],2)
-        label(w-15,y,n,11,600,False,'end')
-    if not rows:
-        label(14,130,'No public commits found in this window.',11,500,True)
+    w,h = panel(3,'Contribution streaks','52 WEEKS')
+    runs = streaks([(d,n) for d,n in days if d >= start])
+    duration = lambda run: (run[1]-run[0]).days + 1
+    rows=sorted(runs,key=lambda run:(duration(run),run[1]),reverse=True)[:4]
+    best=duration(rows[0]) if rows else 0
+    current=duration(runs[-1]) if runs and (end-runs[-1][1]).days<=1 else 0
+    label(14,73,f'{best} days',26,660)
+    label(14,90,'Longest streak',10,500,True)
+    label(w-14,73,f'{current} days',24,660,False,'end')
+    label(w-14,90,'Current streak',10,500,True,'end')
+    for i,run in enumerate(rows):
+        y=115+i*19
+        n=duration(run)
+        label(14,y,span(*run),10,500)
+        rect(130,y-8,w-172,6,c['grid'],2)
+        rect(130,y-8,(w-172)*n/best,6,c['accent'],2)
+        label(w-14,y,n,11,600,False,'end')
     add('</g>')
 
     w,h = panel(2,'Repository languages','PUBLIC REPOS')
@@ -185,7 +186,7 @@ def draw(days, repos, commits, colors, mobile):
     if len(entries)>5:
         entries=entries[:5]+[('Other',sum(n for _,n in entries[5:]))]
     n_repo=sum(langs.values())
-    center_x, center_y, radius = 78,115,49
+    center_x, center_y, radius = 78,121,49
     circumference=2*math.pi*radius
     add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{c["grid"]}" stroke-width="12"/>')
     offset=0
@@ -195,13 +196,13 @@ def draw(days, repos, commits, colors, mobile):
         col=c['palette'][i]
         add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{col}" stroke-width="12" stroke-dasharray="{visible:.2f} {circumference-visible:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {center_x} {center_y})"/>')
         offset+=length
-        y=115+(i-(len(entries)-1)/2)*19
+        y=121+(i-(len(entries)-1)/2)*19
         add(f'<circle cx="163" cy="{y-4:g}" r="3.5" fill="{col}"/>')
         label(175,y,lang,12,500)
         label(w-15,y,n,12,600,False,'end')
-    label(center_x,119,n_repo,26,660,False,'middle')
-    label(center_x,137,'repos',11,500,True,'middle')
-    label(14,h-15,'Primary language per repository · excludes forks',10,500,True)
+    label(center_x,125,n_repo,26,660,False,'middle')
+    label(center_x,143,'repos',11,500,True,'middle')
+
     add('</g>')
     if mobile:
         for y in (218,442,646):
@@ -209,7 +210,7 @@ def draw(days, repos, commits, colors, mobile):
     else:
         line(split+.5,0,split+.5,H,c['line'])
         line(0,top+.5,W,top+.5,c['line'])
-    rect(.5,.5,W-1,H-1,'none',0,c['line'])
+
     add('</svg>')
     return '\n'.join(out)+'\n'
 
@@ -218,15 +219,12 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--out',type=Path,default=Path('resources/activity'))
     args=p.parse_args()
-    html,raw_repos,raw_commits=get_data(os.getenv('GH_TOKEN',''))
+    html,repos=get_data(os.getenv('GH_TOKEN',''))
     days=Calendar(html).series()
-    repos,commits=json.loads(raw_repos),json.loads(raw_commits)
-    if commits['incomplete_results'] or commits['total_count']!=len(commits['items']):
-        raise ValueError('Commit results are incomplete')
     args.out.mkdir(parents=True,exist_ok=True)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,commits,colors,size=='compact'),encoding='utf-8')
+            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact'),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
