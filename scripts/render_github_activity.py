@@ -64,38 +64,6 @@ def get_data(token):
         raise ValueError('Repository pagination limit reached')
     return html, repos
 
-def public_commit_repositories(token):
-    # Search indexes public repository default branches. Exclude this dashboard's
-    # own refreshes and keep genuine commits to the projects it describes.
-    from urllib.parse import urlencode
-    counts = Counter()
-    seen = set()
-    expected = None
-    for page in range(1, 11):
-        params = urlencode(dict(q=f'author:{OWNER} is:public', sort='author-date',
-                                order='desc', per_page=100, page=page))
-        data = json.loads(request(f'https://api.github.com/search/commits?{params}', token, True))
-        if data.get('incomplete_results') or not isinstance(data.get('items'), list):
-            raise ValueError('GitHub public commit search is incomplete')
-        total_count = data['total_count']
-        if total_count > 1000 or (expected is not None and total_count != expected):
-            raise ValueError('GitHub public commit search changed during pagination or exceeded its limit')
-        expected = total_count
-        for item in data['items']:
-            repo = item['repository']
-            full_name = repo['full_name']
-            key = (full_name.casefold(), item['sha'])
-            if repo.get('private') is not False:
-                raise ValueError('GitHub public commit search returned an unverified repository')
-            if key in seen:
-                raise ValueError('GitHub public commit search returned duplicate rows')
-            seen.add(key)
-            if full_name.casefold() != f'{OWNER}/{OWNER}'.casefold():
-                counts[full_name] += 1
-        if len(seen) == expected:
-            return counts
-    raise ValueError('GitHub public commit search ended before every result was counted')
-
 LIGHT = dict(panel='#ffffff', header='#f6f8fa', line='#d0d7de', ink='#1f2328', mute='#59636e', grid='#d8dee4', accent='#18766e', levels=['#eff2f5','#b4d8ce','#7bb8aa','#3a9083','#18766e'], palette=['#18766e','#8250df','#0969da','#9a6700','#bf3989','#59636e'])
 DARK = dict(panel='#0d1117', header='#151b23', line='#30363d', ink='#f0f6fc', mute='#9198a1', grid='#30363d', accent='#65c2b0', levels=['#212830','#224940','#327468','#49a390','#79d6c2'], palette=['#65c2b0','#ab7df8','#58a6ff','#e3b341','#f778ba','#9198a1'])
 
@@ -114,7 +82,7 @@ def span(a,b):
     short = lambda d: f'{d:%b} {d.day}'
     return short(a) if a==b else f'{short(a)} – {short(b)}'
 
-def draw(days, repos, commit_repos, colors, mobile):
+def draw(days, repos, colors, mobile):
     c = colors
     W, H = (400, 1070) if mobile else (820, 510)
     split = 446
@@ -131,7 +99,7 @@ def draw(days, repos, commit_repos, colors, mobile):
     langs = Counter(r.get('language') or 'Unclassified' for r in repos if not r['fork'])
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*2}" height="{H*2}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
            '<title id="title">GitHub activity</title>',
-           f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(langs.values())} original public repositories. {sum(commit_repos.values()):,} indexed public commits by repository, excluding this profile repository.</desc>',
+           f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(langs.values())} original public repositories. Technical focus: AI agents and evals, application security, APIs and backend, and data engineering.</desc>',
            f'<style>text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:{c["ink"]};font-variant-numeric:tabular-nums}}.muted{{fill:{c["mute"]}}}</style>']
 
     def add(s): out.append(s)
@@ -197,39 +165,23 @@ def draw(days, repos, commit_repos, colors, mobile):
     label(w-14,h-15,'50+',10,500,True,'end')
     add('</g>')
 
-    w,h = panel(3,'Public commits by repo','ALL TIME')
-    commits = sorted(commit_repos.items(), key=lambda a: (-a[1], a[0].casefold()))
-    commit_total = sum(commit_repos.values())
-    entries = [(full, n) for full,n in commits[:4]]
-    if len(commits) > 4:
-        entries.append(('Other repos', sum(n for _,n in commits[4:])))
-    # Reserve the same visual footprint as the language ring, and render the
-    # color key and exact counts even where percentages would round to zero.
+    w,h = panel(3,'Technical focus','')
+    areas = ('AI agents & evals', 'Application security',
+             'APIs & backend', 'Data engineering')
     center_x, center_y, radius = 91,148,65
     perimeter = 2*math.pi*radius
+    length = perimeter/len(areas)
+    # Equal segments are a key for the listed disciplines, not skill ratings.
     add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{c["grid"]}" stroke-width="15"/>')
-    offset = 0
-    for i,(full,n) in enumerate(entries):
-        color = c['palette'][i] if full != 'Other repos' else c['palette'][-1]
-        length = n/commit_total*perimeter
-        gap = min(1.8,length/4) if len(entries) > 1 else 0
-        visible = length-gap
-        add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{color}" stroke-width="15" stroke-dasharray="{visible:.2f} {perimeter-visible:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {center_x} {center_y})"><title>{escape(full)}: {n:,} commits</title></circle>')
-        offset += length
-        y = center_y + (i-(len(entries)-1)/2)*23
-        short = full.rsplit('/',1)[-1]
-        if sum(name.rsplit('/',1)[-1] == short for name,_ in entries) > 1:
-            short = full
-        if len(short) > 23:
-            short = short[:22]+'…'
+    for i,area in enumerate(areas):
+        color = c['palette'][i]
+        visible = length-1.8
+        y = center_y + (i-(len(areas)-1)/2)*24
+        add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{color}" stroke-width="15" stroke-dasharray="{visible:.2f} {perimeter-visible:.2f}" stroke-dashoffset="{-i*length:.2f}" transform="rotate(-90 {center_x} {center_y})"><title>{escape(area)}</title></circle>')
         add(f'<circle cx="183" cy="{y-4:g}" r="3.5" fill="{color}"/>')
-        label(195,y,short,12,500)
-        label(w-15,y,f'{n:,}',12,600,False,'end')
-    if not entries:
-        label(195,148,'No indexed commits',12,500,True)
-    label(center_x,152,f'{commit_total:,}',30,660,False,'middle')
-    label(center_x,170,'commits',11,500,True,'middle')
-    label(14,h-13,'GitHub search · Indexed commits · Profile repo excluded',10,500,True)
+        label(195,y,area,12,500)
+    label(center_x,152,len(areas),30,660,False,'middle')
+    label(center_x,170,'areas',11,500,True,'middle')
     add('</g>')
 
     w,h = panel(2,'Repository languages','PUBLIC REPOS')
@@ -274,11 +226,10 @@ def main():
     token=os.getenv('GH_TOKEN','')
     html,repos=get_data(token)
     days=Calendar(html).series()
-    commit_repos=public_commit_repositories(token)
     args.out.mkdir(parents=True,exist_ok=True)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,commit_repos,colors,size=='compact'),encoding='utf-8')
+            (args.out/f'focus-{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact'),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
