@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1692" viewBox="0 0 400 846" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="2492" viewBox="0 0 400 1246" role="img" aria-labelledby="title desc">
 <title id="title">GitHub activity</title>
-<desc id="desc">7,019 profile contributions in 52 weeks. 11 original public repositories.</desc>
+<desc id="desc">7,023 profile contributions in 52 weeks. 11 original public repositories.</desc>
 <style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2328;font-variant-numeric:tabular-nums}.muted{fill:#59636e}</style>
-<rect x="0" y="0" width="400" height="846" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="400" height="1246" rx="0" fill="#ffffff"/>
 <g transform="translate(0 0)">
 <rect x="0" y="0" width="400" height="33" rx="0" fill="#f6f8fa"/>
 <path d="M0 33.5H400" stroke="#d0d7de"/>
 <text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Contribution trend</text>
 <text x="386" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted">52 WEEKS</text>
-<text x="14" y="73" font-size="29" font-weight="660" text-anchor="start">7,019</text>
+<text x="14" y="73" font-size="29" font-weight="660" text-anchor="start">7,023</text>
 <path d="M46 186H384" stroke="#d8dee4"/>
 <text x="39" y="189" font-size="9" font-weight="450" text-anchor="end" class="muted">0</text>
 <path d="M46 163H384" stroke="#d8dee4"/>
@@ -19,8 +19,8 @@
 <text x="39" y="120" font-size="9" font-weight="450" text-anchor="end" class="muted">750</text>
 <path d="M46 94H384" stroke="#d8dee4"/>
 <text x="39" y="97" font-size="9" font-weight="450" text-anchor="end" class="muted">1,000</text>
-<path d="M46 186 L46.00 186.00 L52.63 186.00 L59.25 186.00 L65.88 186.00 L72.51 186.00 L79.14 186.00 L85.76 185.72 L92.39 186.00 L99.02 185.72 L105.65 185.91 L112.27 185.91 L118.90 185.91 L125.53 186.00 L132.16 185.36 L138.78 184.07 L145.41 186.00 L152.04 186.00 L158.67 185.26 L165.29 184.71 L171.92 184.07 L178.55 186.00 L185.18 185.17 L191.80 182.96 L198.43 183.70 L205.06 176.98 L211.69 184.44 L218.31 185.54 L224.94 185.08 L231.57 177.08 L238.20 181.77 L244.82 180.39 L251.45 181.77 L258.08 184.80 L264.71 183.33 L271.33 185.45 L277.96 185.91 L284.59 185.91 L291.22 185.26 L297.84 180.85 L304.47 168.98 L311.10 161.62 L317.73 164.47 L324.35 132.00 L330.98 102.83 L337.61 137.06 L344.24 156.47 L350.86 150.76 L357.49 139.36 L364.12 133.10 L370.75 119.85 L377.37 144.60 L384.00 120.13 L384 186 Z" fill="#18766e" fill-opacity=".09"/>
-<path d="M46.00 186.00 L52.63 186.00 L59.25 186.00 L65.88 186.00 L72.51 186.00 L79.14 186.00 L85.76 185.72 L92.39 186.00 L99.02 185.72 L105.65 185.91 L112.27 185.91 L118.90 185.91 L125.53 186.00 L132.16 185.36 L138.78 184.07 L145.41 186.00 L152.04 186.00 L158.67 185.26 L165.29 184.71 L171.92 184.07 L178.55 186.00 L185.18 185.17 L191.80 182.96 L198.43 183.70 L205.06 176.98 L211.69 184.44 L218.31 185.54 L224.94 185.08 L231.57 177.08 L238.20 181.77 L244.82 180.39 L251.45 181.77 L258.08 184.80 L264.71 183.33 L271.33 185.45 L277.96 185.91 L284.59 185.91 L291.22 185.26 L297.84 180.85 L304.47 168.98 L311.10 161.62 L317.73 164.47 L324.35 132.00 L330.98 102.83 L337.61 137.06 L344.24 156.47 L350.86 150.76 L357.49 139.36 L364.12 133.10 L370.75 119.85 L377.37 144.60 L384.00 120.13" fill="none" stroke="#18766e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M46 186 L46.00 186.00 L52.63 186.00 L59.25 186.00 L65.88 186.00 L72.51 186.00 L79.14 186.00 L85.76 185.72 L92.39 186.00 L99.02 185.72 L105.65 185.91 L112.27 185.91 L118.90 185.91 L125.53 186.00 L132.16 185.36 L138.78 184.07 L145.41 186.00 L152.04 186.00 L158.67 185.26 L165.29 184.71 L171.92 184.07 L178.55 186.00 L185.18 185.17 L191.80 182.96 L198.43 183.70 L205.06 176.98 L211.69 184.44 L218.31 185.54 L224.94 185.08 L231.57 177.08 L238.20 181.77 L244.82 180.39 L251.45 181.77 L258.08 184.80 L264.71 183.33 L271.33 185.45 L277.96 185.91 L284.59 185.91 L291.22 185.26 L297.84 180.85 L304.47 168.98 L311.10 161.62 L317.73 164.47 L324.35 132.00 L330.98 102.83 L337.61 137.06 L344.24 156.47 L350.86 150.76 L357.49 139.36 L364.12 133.10 L370.75 119.85 L377.37 144.60 L384.00 119.76 L384 186 Z" fill="#18766e" fill-opacity=".09"/>
+<path d="M46.00 186.00 L52.63 186.00 L59.25 186.00 L65.88 186.00 L72.51 186.00 L79.14 186.00 L85.76 185.72 L92.39 186.00 L99.02 185.72 L105.65 185.91 L112.27 185.91 L118.90 185.91 L125.53 186.00 L132.16 185.36 L138.78 184.07 L145.41 186.00 L152.04 186.00 L158.67 185.26 L165.29 184.71 L171.92 184.07 L178.55 186.00 L185.18 185.17 L191.80 182.96 L198.43 183.70 L205.06 176.98 L211.69 184.44 L218.31 185.54 L224.94 185.08 L231.57 177.08 L238.20 181.77 L244.82 180.39 L251.45 181.77 L258.08 184.80 L264.71 183.33 L271.33 185.45 L277.96 185.91 L284.59 185.91 L291.22 185.26 L297.84 180.85 L304.47 168.98 L311.10 161.62 L317.73 164.47 L324.35 132.00 L330.98 102.83 L337.61 137.06 L344.24 156.47 L350.86 150.76 L357.49 139.36 L364.12 133.10 L370.75 119.85 L377.37 144.60 L384.00 119.76" fill="none" stroke="#18766e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="46" y="200" font-size="10" font-weight="500" text-anchor="middle" class="muted">Dec</text>
 <text x="132.157" y="200" font-size="10" font-weight="500" text-anchor="middle" class="muted">Mar</text>
 <text x="218.314" y="200" font-size="10" font-weight="500" text-anchor="middle" class="muted">Jun</text>
@@ -285,7 +285,70 @@
 <text x="78" y="125" font-size="26" font-weight="660" text-anchor="middle">11</text>
 <text x="78" y="143" font-size="11" font-weight="500" text-anchor="middle" class="muted">repos</text>
 </g>
+<g transform="translate(0 846)">
+<rect x="0" y="0" width="400" height="33" rx="0" fill="#f6f8fa"/>
+<path d="M0 33.5H400" stroke="#d0d7de"/>
+<text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Active days by weekday</text>
+<text x="386" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted">52 WEEKS</text>
+<path d="M29 160H381" stroke="#d8dee4"/>
+<text x="24" y="163" font-size="9" font-weight="500" text-anchor="end" class="muted">0</text>
+<path d="M29 135.43H381" stroke="#d8dee4"/>
+<text x="24" y="138.43" font-size="9" font-weight="500" text-anchor="end" class="muted">13</text>
+<path d="M29 110.86H381" stroke="#d8dee4"/>
+<text x="24" y="113.86" font-size="9" font-weight="500" text-anchor="end" class="muted">26</text>
+<path d="M29 86.29H381" stroke="#d8dee4"/>
+<text x="24" y="89.29" font-size="9" font-weight="500" text-anchor="end" class="muted">39</text>
+<path d="M29 61.72H381" stroke="#d8dee4"/>
+<text x="24" y="64.72" font-size="9" font-weight="500" text-anchor="end" class="muted">52</text>
+<rect x="44.1429" y="108.97" width="20" height="51.03" rx="2" fill="#18766e"/>
+<text x="54.1429" y="102.97" font-size="10" font-weight="650" text-anchor="middle">27</text>
+<text x="54.1429" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Mon</text>
+<rect x="94.4286" y="118.42" width="20" height="41.58" rx="2" fill="#18766e"/>
+<text x="104.429" y="112.42" font-size="10" font-weight="650" text-anchor="middle">22</text>
+<text x="104.429" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Tue</text>
+<rect x="144.714" y="108.97" width="20" height="51.03" rx="2" fill="#18766e"/>
+<text x="154.714" y="102.97" font-size="10" font-weight="650" text-anchor="middle">27</text>
+<text x="154.714" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Wed</text>
+<rect x="195" y="122.2" width="20" height="37.8" rx="2" fill="#18766e"/>
+<text x="205" y="116.2" font-size="10" font-weight="650" text-anchor="middle">20</text>
+<text x="205" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Thu</text>
+<rect x="245.286" y="107.08" width="20" height="52.92" rx="2" fill="#18766e"/>
+<text x="255.286" y="101.08" font-size="10" font-weight="650" text-anchor="middle">28</text>
+<text x="255.286" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Fri</text>
+<rect x="295.571" y="114.64" width="20" height="45.36" rx="2" fill="#18766e"/>
+<text x="305.571" y="108.64" font-size="10" font-weight="650" text-anchor="middle">24</text>
+<text x="305.571" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Sat</text>
+<rect x="345.857" y="108.97" width="20" height="51.03" rx="2" fill="#18766e"/>
+<text x="355.857" y="102.97" font-size="10" font-weight="650" text-anchor="middle">27</text>
+<text x="355.857" y="181" font-size="10" font-weight="500" text-anchor="middle" class="muted">Sun</text>
+</g>
+<g transform="translate(0 1046)">
+<rect x="0" y="0" width="400" height="33" rx="0" fill="#f6f8fa"/>
+<path d="M0 33.5H400" stroke="#d0d7de"/>
+<text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Cavalry research benchmark</text>
+<text x="386" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted">ACCURACY</text>
+<rect x="14" y="48" width="8" height="8" rx="1" fill="#0969da"/>
+<text x="27" y="56" font-size="10" font-weight="550" text-anchor="start" class="muted">Web search only</text>
+<rect x="121" y="48" width="8" height="8" rx="1" fill="#18766e"/>
+<text x="134" y="56" font-size="10" font-weight="550" text-anchor="start" class="muted">With Cavalry</text>
+<text x="14" y="81" font-size="11" font-weight="650" text-anchor="start">GPT 6.1</text>
+<rect x="14" y="89" width="332" height="7" rx="2" fill="#d8dee4"/>
+<rect x="14" y="89" width="135.456" height="7" rx="2" fill="#0969da"/>
+<text x="386" y="96" font-size="10" font-weight="600" text-anchor="end">40.8%</text>
+<rect x="14" y="104" width="332" height="7" rx="2" fill="#d8dee4"/>
+<rect x="14" y="104" width="318.056" height="7" rx="2" fill="#18766e"/>
+<text x="386" y="111" font-size="10" font-weight="600" text-anchor="end">95.8%</text>
+<text x="14" y="140" font-size="11" font-weight="650" text-anchor="start">Claude Opus 5.5</text>
+<rect x="14" y="148" width="332" height="7" rx="2" fill="#d8dee4"/>
+<rect x="14" y="148" width="224.1" height="7" rx="2" fill="#0969da"/>
+<text x="386" y="155" font-size="10" font-weight="600" text-anchor="end">67.5%</text>
+<rect x="14" y="163" width="332" height="7" rx="2" fill="#d8dee4"/>
+<rect x="14" y="163" width="298.8" height="7" rx="2" fill="#18766e"/>
+<text x="386" y="170" font-size="10" font-weight="600" text-anchor="end">90.0%</text>
+</g>
 <path d="M0 218.5H400" stroke="#d0d7de"/>
 <path d="M0 442.5H400" stroke="#d0d7de"/>
 <path d="M0 646.5H400" stroke="#d0d7de"/>
+<path d="M0 846.5H400" stroke="#d0d7de"/>
+<path d="M0 1046.5H400" stroke="#d0d7de"/>
 </svg>
