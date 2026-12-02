@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1020" viewBox="0 0 820 510" role="img" aria-labelledby="title desc">
 <title id="title">GitHub activity</title>
-<desc id="desc">7,027 profile contributions in 52 weeks. 11 original public repositories.</desc>
+<desc id="desc">7,028 profile contributions in 52 weeks. 11 original public repositories. 176 indexed public commits by repository, excluding this profile repository.</desc>
 <style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2328;font-variant-numeric:tabular-nums}.muted{fill:#59636e}</style>
 <rect x="0" y="0" width="820" height="510" rx="0" fill="#ffffff"/>
 <g transform="translate(0 0)">
@@ -8,7 +8,7 @@
 <path d="M0 33.5H446" stroke="#d0d7de"/>
 <text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Contribution trend</text>
 <text x="432" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted">52 WEEKS</text>
-<text x="14" y="73" font-size="29" font-weight="660" text-anchor="start">7,027</text>
+<text x="14" y="73" font-size="29" font-weight="660" text-anchor="start">7,028</text>
 <path d="M46 220H430" stroke="#d8dee4"/>
 <text x="39" y="223" font-size="9" font-weight="450" text-anchor="end" class="muted">0</text>
 <path d="M46 188.5H430" stroke="#d8dee4"/>
@@ -19,8 +19,8 @@
 <text x="39" y="128.5" font-size="9" font-weight="450" text-anchor="end" class="muted">750</text>
 <path d="M46 94H430" stroke="#d8dee4"/>
 <text x="39" y="97" font-size="9" font-weight="450" text-anchor="end" class="muted">1,000</text>
-<path d="M46 220 L46.00 220.00 L53.53 220.00 L61.06 220.00 L68.59 220.00 L76.12 220.00 L83.65 220.00 L91.18 219.62 L98.71 220.00 L106.24 219.62 L113.76 219.87 L121.29 219.87 L128.82 219.87 L136.35 220.00 L143.88 219.12 L151.41 217.35 L158.94 220.00 L166.47 220.00 L174.00 218.99 L181.53 218.24 L189.06 217.35 L196.59 220.00 L204.12 218.87 L211.65 215.84 L219.18 216.85 L226.71 207.65 L234.24 217.86 L241.76 219.37 L249.29 218.74 L256.82 207.78 L264.35 214.20 L271.88 212.31 L279.41 214.20 L286.94 218.36 L294.47 216.35 L302.00 219.24 L309.53 219.87 L317.06 219.87 L324.59 218.99 L332.12 212.94 L339.65 196.69 L347.18 186.61 L354.71 190.52 L362.24 146.04 L369.76 106.10 L377.29 152.97 L384.82 179.55 L392.35 171.74 L399.88 156.12 L407.41 147.55 L414.94 129.41 L422.47 163.30 L430.00 128.78 L430 220 Z" fill="#18766e" fill-opacity=".09"/>
-<path d="M46.00 220.00 L53.53 220.00 L61.06 220.00 L68.59 220.00 L76.12 220.00 L83.65 220.00 L91.18 219.62 L98.71 220.00 L106.24 219.62 L113.76 219.87 L121.29 219.87 L128.82 219.87 L136.35 220.00 L143.88 219.12 L151.41 217.35 L158.94 220.00 L166.47 220.00 L174.00 218.99 L181.53 218.24 L189.06 217.35 L196.59 220.00 L204.12 218.87 L211.65 215.84 L219.18 216.85 L226.71 207.65 L234.24 217.86 L241.76 219.37 L249.29 218.74 L256.82 207.78 L264.35 214.20 L271.88 212.31 L279.41 214.20 L286.94 218.36 L294.47 216.35 L302.00 219.24 L309.53 219.87 L317.06 219.87 L324.59 218.99 L332.12 212.94 L339.65 196.69 L347.18 186.61 L354.71 190.52 L362.24 146.04 L369.76 106.10 L377.29 152.97 L384.82 179.55 L392.35 171.74 L399.88 156.12 L407.41 147.55 L414.94 129.41 L422.47 163.30 L430.00 128.78" fill="none" stroke="#18766e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M46 220 L46.00 220.00 L53.53 220.00 L61.06 220.00 L68.59 220.00 L76.12 220.00 L83.65 220.00 L91.18 219.62 L98.71 220.00 L106.24 219.62 L113.76 219.87 L121.29 219.87 L128.82 219.87 L136.35 220.00 L143.88 219.12 L151.41 217.35 L158.94 220.00 L166.47 220.00 L174.00 218.99 L181.53 218.24 L189.06 217.35 L196.59 220.00 L204.12 218.87 L211.65 215.84 L219.18 216.85 L226.71 207.65 L234.24 217.86 L241.76 219.37 L249.29 218.74 L256.82 207.78 L264.35 214.20 L271.88 212.31 L279.41 214.20 L286.94 218.36 L294.47 216.35 L302.00 219.24 L309.53 219.87 L317.06 219.87 L324.59 218.99 L332.12 212.94 L339.65 196.69 L347.18 186.61 L354.71 190.52 L362.24 146.04 L369.76 106.10 L377.29 152.97 L384.82 179.55 L392.35 171.74 L399.88 156.12 L407.41 147.55 L414.94 129.41 L422.47 163.30 L430.00 128.65 L430 220 Z" fill="#18766e" fill-opacity=".09"/>
+<path d="M46.00 220.00 L53.53 220.00 L61.06 220.00 L68.59 220.00 L76.12 220.00 L83.65 220.00 L91.18 219.62 L98.71 220.00 L106.24 219.62 L113.76 219.87 L121.29 219.87 L128.82 219.87 L136.35 220.00 L143.88 219.12 L151.41 217.35 L158.94 220.00 L166.47 220.00 L174.00 218.99 L181.53 218.24 L189.06 217.35 L196.59 220.00 L204.12 218.87 L211.65 215.84 L219.18 216.85 L226.71 207.65 L234.24 217.86 L241.76 219.37 L249.29 218.74 L256.82 207.78 L264.35 214.20 L271.88 212.31 L279.41 214.20 L286.94 218.36 L294.47 216.35 L302.00 219.24 L309.53 219.87 L317.06 219.87 L324.59 218.99 L332.12 212.94 L339.65 196.69 L347.18 186.61 L354.71 190.52 L362.24 146.04 L369.76 106.10 L377.29 152.97 L384.82 179.55 L392.35 171.74 L399.88 156.12 L407.41 147.55 L414.94 129.41 L422.47 163.30 L430.00 128.65" fill="none" stroke="#18766e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="46" y="234" font-size="10" font-weight="500" text-anchor="middle" class="muted">Dec</text>
 <text x="143.882" y="234" font-size="10" font-weight="500" text-anchor="middle" class="muted">Mar</text>
 <text x="241.765" y="234" font-size="10" font-weight="500" text-anchor="middle" class="muted">Jun</text>
@@ -235,19 +235,32 @@
 <g transform="translate(446 252)">
 <rect x="0" y="0" width="374" height="33" rx="0" fill="#f6f8fa"/>
 <path d="M0 33.5H374" stroke="#d0d7de"/>
-<text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">What I build</text>
-<text x="360" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted"></text>
-<path d="M7 4h9l4 4v16H7Z M16 4v5h4 M10 13h7 M10 17h7 M10 21h5" transform="translate(15 57)" fill="none" stroke="#18766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="56" y="66" font-size="15" font-weight="650" text-anchor="start">Cavalry</text>
-<text x="56" y="85" font-size="11" font-weight="450" text-anchor="start" class="muted">SEC filing pipelines and an MCP server</text>
-<path d="M14 101H360" stroke="#d8dee4"/>
-<path d="M3 14h4l3-7 4 14 3-10 3 3h5" transform="translate(15 121)" fill="none" stroke="#0969da" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="56" y="130" font-size="15" font-weight="650" text-anchor="start">Cresta</text>
-<text x="56" y="149" font-size="11" font-weight="450" text-anchor="start" class="muted">Production voice agents and payment safeguards</text>
-<path d="M14 165H360" stroke="#d8dee4"/>
-<path d="M14 4l9 4v6c0 6-5 9-9 11-4-2-9-5-9-11V8Z M10 14l3 3 5-6" transform="translate(15 185)" fill="none" stroke="#8250df" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="56" y="194" font-size="15" font-weight="650" text-anchor="start">Trend Micro</text>
-<text x="56" y="213" font-size="11" font-weight="450" text-anchor="start" class="muted">Go and PostgreSQL for AI security scan results</text>
+<text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Public commits by repo</text>
+<text x="360" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted">ALL TIME</text>
+<circle cx="91" cy="148" r="65" fill="none" stroke="#d8dee4" stroke-width="15"/>
+<circle cx="91" cy="148" r="65" fill="none" stroke="#18766e" stroke-width="15" stroke-dasharray="109.58 298.82" stroke-dashoffset="0.00" transform="rotate(-90 91 148)"><title>Cipherweave/Supply_Inventory: 48 commits</title></circle>
+<circle cx="183" cy="98" r="3.5" fill="#18766e"/>
+<text x="195" y="102" font-size="12" font-weight="500" text-anchor="start">Supply_Inventory</text>
+<text x="359" y="102" font-size="12" font-weight="600" text-anchor="end">48</text>
+<circle cx="91" cy="148" r="65" fill="none" stroke="#8250df" stroke-width="15" stroke-dasharray="63.17 345.23" stroke-dashoffset="-111.38" transform="rotate(-90 91 148)"><title>Cipherweave/Django_Notes: 28 commits</title></circle>
+<circle cx="183" cy="121" r="3.5" fill="#8250df"/>
+<text x="195" y="125" font-size="12" font-weight="500" text-anchor="start">Django_Notes</text>
+<text x="359" y="125" font-size="12" font-weight="600" text-anchor="end">28</text>
+<circle cx="91" cy="148" r="65" fill="none" stroke="#0969da" stroke-width="15" stroke-dasharray="63.17 345.23" stroke-dashoffset="-176.36" transform="rotate(-90 91 148)"><title>Cipherweave/Stock-hype-engine: 28 commits</title></circle>
+<circle cx="183" cy="144" r="3.5" fill="#0969da"/>
+<text x="195" y="148" font-size="12" font-weight="500" text-anchor="start">Stock-hype-engine</text>
+<text x="359" y="148" font-size="12" font-weight="600" text-anchor="end">28</text>
+<circle cx="91" cy="148" r="65" fill="none" stroke="#9a6700" stroke-width="15" stroke-dasharray="33.01 375.40" stroke-dashoffset="-241.33" transform="rotate(-90 91 148)"><title>Cipherweave/VortexWatch: 15 commits</title></circle>
+<circle cx="183" cy="167" r="3.5" fill="#9a6700"/>
+<text x="195" y="171" font-size="12" font-weight="500" text-anchor="start">VortexWatch</text>
+<text x="359" y="171" font-size="12" font-weight="600" text-anchor="end">15</text>
+<circle cx="91" cy="148" r="65" fill="none" stroke="#59636e" stroke-width="15" stroke-dasharray="130.47 277.94" stroke-dashoffset="-276.14" transform="rotate(-90 91 148)"><title>Other repos: 57 commits</title></circle>
+<circle cx="183" cy="190" r="3.5" fill="#59636e"/>
+<text x="195" y="194" font-size="12" font-weight="500" text-anchor="start">Other repos</text>
+<text x="359" y="194" font-size="12" font-weight="600" text-anchor="end">57</text>
+<text x="91" y="152" font-size="30" font-weight="660" text-anchor="middle">176</text>
+<text x="91" y="170" font-size="11" font-weight="500" text-anchor="middle" class="muted">commits</text>
+<text x="14" y="245" font-size="10" font-weight="500" text-anchor="start" class="muted">GitHub search · Indexed commits · Profile repo excluded</text>
 </g>
 <g transform="translate(0 252)">
 <rect x="0" y="0" width="446" height="33" rx="0" fill="#f6f8fa"/>
