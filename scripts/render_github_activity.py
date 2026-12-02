@@ -64,6 +64,61 @@ def get_data(token):
         raise ValueError('Repository pagination limit reached')
     return html, repos
 
+def public_commit_repositories(token):
+    # Search indexes public repository default branches. Exclude this dashboard's
+    # own refreshes and keep genuine commits to the projects it describes.
+    from urllib.parse import urlencode
+    counts = Counter()
+    seen = set()
+    expected = None
+    for page in range(1, 11):
+        params = urlencode(dict(q=f'author:{OWNER} is:public', sort='author-date',
+                                order='desc', per_page=100, page=page))
+        data = json.loads(request(f'https://api.github.com/search/commits?{params}', token, True))
+        if data.get('incomplete_results') or not isinstance(data.get('items'), list):
+            raise ValueError('GitHub public commit search is incomplete')
+        total_count = data['total_count']
+        if total_count > 1000 or (expected is not None and total_count != expected):
+            raise ValueError('GitHub public commit search changed during pagination or exceeded its limit')
+        expected = total_count
+        for item in data['items']:
+            repo = item['repository']
+            full_name = repo['full_name']
+            key = (full_name.casefold(), item['sha'])
+            if repo.get('private') is not False:
+                raise ValueError('GitHub public commit search returned an unverified repository')
+            if key in seen:
+                raise ValueError('GitHub public commit search returned duplicate rows')
+            seen.add(key)
+            if full_name.casefold() != f'{OWNER}/{OWNER}'.casefold():
+                counts[full_name] += 1
+        if len(seen) == expected:
+            return counts
+    raise ValueError('GitHub public commit search ended before every result was counted')
+
+# Assign one area per verified public project's primary purpose, not per
+# individual file or commit. Unreviewed or ambiguous projects are "Other."
+REPO_AREAS = {
+    'cipherweave/supply_inventory': 'App & backend',  # Java inventory application
+    'cipherweave/django_notes': 'App & backend',      # Django course and exercises
+    'cipherweave/talentflow': 'App & backend',        # Django and Celery application
+    'cipherweave/mywebsite': 'Web interfaces',       # HTML/CSS/JS personal site
+    'cipherweave/my-website': 'Web interfaces',      # Portfolio
+    'cipherweave/html-css-practice': 'Web interfaces',
+    'cipherweave/zoorkhone': 'Web interfaces',       # HTML/CSS/Tailwind site
+    'cipherweave/stock-hype-engine': 'AI & data',     # AI/market-data analysis
+    'cipherweave/my-sql-notes': 'AI & data',         # SQL and database exercises
+    'cavalryterminal/cavalry-mcp': 'AI & data',       # SEC research MCP integration
+    'cipherweave/vortexwatch': 'Security & privacy', # Privacy and security assessment
+}
+FOCUS_AREAS = ('App & backend', 'Web interfaces', 'AI & data', 'Security & privacy', 'Other')
+
+def technical_focus(public_repos):
+    result = Counter()
+    for repo, n in public_repos.items():
+        result[REPO_AREAS.get(repo.casefold(), 'Other')] += n
+    return result
+
 LIGHT = dict(panel='#ffffff', header='#f6f8fa', line='#d0d7de', ink='#1f2328', mute='#59636e', grid='#d8dee4', accent='#18766e', levels=['#eff2f5','#b4d8ce','#7bb8aa','#3a9083','#18766e'], palette=['#18766e','#8250df','#0969da','#9a6700','#bf3989','#59636e'])
 DARK = dict(panel='#0d1117', header='#151b23', line='#30363d', ink='#f0f6fc', mute='#9198a1', grid='#30363d', accent='#65c2b0', levels=['#212830','#224940','#327468','#49a390','#79d6c2'], palette=['#65c2b0','#ab7df8','#58a6ff','#e3b341','#f778ba','#9198a1'])
 
@@ -82,7 +137,7 @@ def span(a,b):
     short = lambda d: f'{d:%b} {d.day}'
     return short(a) if a==b else f'{short(a)} – {short(b)}'
 
-def draw(days, repos, colors, mobile):
+def draw(days, repos, focus_counts, colors, mobile):
     c = colors
     W, H = (400, 1070) if mobile else (820, 510)
     split = 446
@@ -99,7 +154,7 @@ def draw(days, repos, colors, mobile):
     langs = Counter(r.get('language') or 'Unclassified' for r in repos if not r['fork'])
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*2}" height="{H*2}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
            '<title id="title">GitHub activity</title>',
-           f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(langs.values())} original public repositories. Technical focus: AI agents and evals, application security, APIs and backend, and data engineering.</desc>',
+           f'<desc id="desc">{total:,} profile contributions in 52 weeks. {sum(langs.values())} original public repositories. Technical focus: {sum(focus_counts.values()):,} indexed public commits grouped by project purpose. Profile repository excluded.</desc>',
            f'<style>text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:{c["ink"]};font-variant-numeric:tabular-nums}}.muted{{fill:{c["mute"]}}}</style>']
 
     def add(s): out.append(s)
@@ -165,23 +220,30 @@ def draw(days, repos, colors, mobile):
     label(w-14,h-15,'50+',10,500,True,'end')
     add('</g>')
 
-    w,h = panel(3,'Technical focus','')
-    areas = ('AI agents & evals', 'Application security',
-             'APIs & backend', 'Data engineering')
+    w,h = panel(3,'Technical focus','ALL TIME · PUBLIC')
+    total_focus = sum(focus_counts.values())
+    entries = [(i,area,focus_counts.get(area,0)) for i,area in enumerate(FOCUS_AREAS)
+               if focus_counts.get(area,0)>0]
     center_x, center_y, radius = 91,148,65
     perimeter = 2*math.pi*radius
-    length = perimeter/len(areas)
-    # Equal segments are a key for the listed disciplines, not skill ratings.
     add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{c["grid"]}" stroke-width="15"/>')
-    for i,area in enumerate(areas):
-        color = c['palette'][i]
-        visible = length-1.8
-        y = center_y + (i-(len(areas)-1)/2)*24
-        add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{color}" stroke-width="15" stroke-dasharray="{visible:.2f} {perimeter-visible:.2f}" stroke-dashoffset="{-i*length:.2f}" transform="rotate(-90 {center_x} {center_y})"><title>{escape(area)}</title></circle>')
+    offset = 0
+    for j,(i,area,n) in enumerate(entries):
+        color = c['palette'][i] if area != 'Other' else c['palette'][-1]
+        length = n/total_focus*perimeter
+        gap = min(1.8,length/4) if len(entries)>1 else 0
+        visible = length-gap
+        y = center_y + (j-(len(entries)-1)/2)*24
+        add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{color}" stroke-width="15" stroke-dasharray="{visible:.2f} {perimeter-visible:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {center_x} {center_y})"><title>{escape(area)}: {n:,} commits</title></circle>')
+        offset += length
         add(f'<circle cx="183" cy="{y-4:g}" r="3.5" fill="{color}"/>')
         label(195,y,area,12,500)
-    label(center_x,152,len(areas),30,660,False,'middle')
-    label(center_x,170,'areas',11,500,True,'middle')
+        label(w-15,y,f'{n:,}',12,600,False,'end')
+    if not entries:
+        label(195,148,'No indexed public activity',12,500,True)
+    label(center_x,152,f'{total_focus:,}',30,660,False,'middle')
+    label(center_x,170,'commits',11,500,True,'middle')
+    label(14,h-13,'Indexed commits grouped by project focus',10,500,True)
     add('</g>')
 
     w,h = panel(2,'Repository languages','PUBLIC REPOS')
@@ -226,10 +288,11 @@ def main():
     token=os.getenv('GH_TOKEN','')
     html,repos=get_data(token)
     days=Calendar(html).series()
+    focus_counts=technical_focus(public_commit_repositories(token))
     args.out.mkdir(parents=True,exist_ok=True)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'focus-{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact'),encoding='utf-8')
+            (args.out/f'tech-activity-{theme}-{size}.svg').write_text(draw(days,repos,focus_counts,colors,size=='compact'),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
