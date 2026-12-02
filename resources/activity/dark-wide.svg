@@ -325,26 +325,8 @@
 <g transform="translate(446 465)">
 <rect x="0" y="0" width="374" height="33" rx="0" fill="#151b23"/>
 <path d="M0 33.5H374" stroke="#30363d"/>
-<text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Cavalry research benchmark</text>
-<text x="360" y="21" font-size="10" font-weight="550" text-anchor="end" class="muted">ACCURACY</text>
-<rect x="14" y="48" width="8" height="8" rx="1" fill="#58a6ff"/>
-<text x="27" y="56" font-size="10" font-weight="550" text-anchor="start" class="muted">Web search only</text>
-<rect x="121" y="48" width="8" height="8" rx="1" fill="#65c2b0"/>
-<text x="134" y="56" font-size="10" font-weight="550" text-anchor="start" class="muted">With Cavalry</text>
-<text x="14" y="81" font-size="11" font-weight="650" text-anchor="start">GPT 6.1</text>
-<rect x="14" y="89" width="306" height="7" rx="2" fill="#30363d"/>
-<rect x="14" y="89" width="124.848" height="7" rx="2" fill="#58a6ff"/>
-<text x="360" y="96" font-size="10" font-weight="600" text-anchor="end">40.8%</text>
-<rect x="14" y="104" width="306" height="7" rx="2" fill="#30363d"/>
-<rect x="14" y="104" width="293.148" height="7" rx="2" fill="#65c2b0"/>
-<text x="360" y="111" font-size="10" font-weight="600" text-anchor="end">95.8%</text>
-<text x="14" y="140" font-size="11" font-weight="650" text-anchor="start">Claude Opus 5.5</text>
-<rect x="14" y="148" width="306" height="7" rx="2" fill="#30363d"/>
-<rect x="14" y="148" width="206.55" height="7" rx="2" fill="#58a6ff"/>
-<text x="360" y="155" font-size="10" font-weight="600" text-anchor="end">67.5%</text>
-<rect x="14" y="163" width="306" height="7" rx="2" fill="#30363d"/>
-<rect x="14" y="163" width="275.4" height="7" rx="2" fill="#65c2b0"/>
-<text x="360" y="170" font-size="10" font-weight="600" text-anchor="end">90.0%</text>
+<text x="14" y="21" font-size="14" font-weight="650" text-anchor="start">Cavalry users</text>
+<text x="187" y="117" font-size="32" font-weight="600" text-anchor="middle" class="muted">—</text>
 </g>
 <path d="M446.5 0L446.5 665" stroke="#30363d"/>
 <path d="M0 1000.5H820" stroke="#30363d"/>

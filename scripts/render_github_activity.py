@@ -83,25 +83,18 @@ def span(a,b):
     short = lambda d: f'{d:%b} {d.day}'
     return short(a) if a==b else f'{short(a)} – {short(b)}'
 
-BENCHMARK_URL = 'https://cavalryterminal.com/benchmark'
-BENCHMARK_PUBLISHED = [('GPT 6.1',40.8,95.8),('Claude Opus 5.5',67.5,90.0)]
+def user_snapshot(root):
+    path = root / 'resources' / 'activity' / 'cavalry-users.json'
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding='utf-8'))
+    n = data['registered_accounts']
+    d = date.fromisoformat(data['as_of'])
+    if type(n) is not int or n < 0 or d > date.today():
+        raise ValueError('Invalid aggregate account snapshot')
+    return n,d
 
-def benchmark():
-    try:
-        html = request(BENCHMARK_URL)
-        match = re.search(r'<div class="bench-bars-row"[^>]*aria-label="([^"]+)"',html)
-        if match:
-            rows = [(name,float(web),float(cav)) for name,web,cav in re.findall(
-                r'([^:.][^:]{0,35}): (\d+(?:\.\d+)?)% with web search only, (\d+(?:\.\d+)?)% with Cavalry',
-                unescape(match[1]))]
-            if len(rows)==2 and all(0<=web<=100 and 0<=cav<=100 for _,web,cav in rows):
-                return [(name.strip(' .'),web,cav) for name,web,cav in rows]
-    except OSError:
-        pass
-    print('Benchmark: using last verified published result.')
-    return BENCHMARK_PUBLISHED
-
-def draw(days, repos, colors, mobile, scores):
+def draw(days, repos, colors, mobile, users):
     c = colors
     W, H = (400, 1246) if mobile else (820, 665)
     split = 446
@@ -243,20 +236,14 @@ def draw(days, repos, colors, mobile, scores):
         label(x,181,name,10,500,True,'middle')
     add('</g>')
 
-    w,h = panel(5,'Cavalry research benchmark','ACCURACY')
-    rect(14,48,8,8,c['palette'][2],1)
-    label(27,56,'Web search only',10,550,True)
-    rect(121,48,8,8,c['accent'],1)
-    label(134,56,'With Cavalry',10,550,True)
-    for i,(name,web,cav) in enumerate(scores):
-        y=81+i*59
-        label(14,y,name,11,650)
-        room=w-68
-        for j,(v,col) in enumerate(((web,c['palette'][2]),(cav,c['accent']))):
-            yy=y+8+j*15
-            rect(14,yy,room,7,c['grid'],2)
-            rect(14,yy,room*v/100,7,col,2)
-            label(w-14,yy+7,f'{v:.1f}%',10,600,False,'end')
+    w,h = panel(5,'Cavalry users','')
+    if users is None:
+        label(w/2,117,'—',32,600,True,'middle')
+    else:
+        n,d=users
+        label(w/2,115,f'{n:,}',42,650,False,'middle')
+        label(w/2,137,'Registered accounts',11,500,True,'middle')
+        label(w/2,157,f'As of {d:%b} {d.day}, {d.year}',10,500,True,'middle')
     add('</g>')
     if mobile:
         for y in (218,442,646,846,1046):
@@ -277,10 +264,10 @@ def main():
     html,repos=get_data(os.getenv('GH_TOKEN',''))
     days=Calendar(html).series()
     args.out.mkdir(parents=True,exist_ok=True)
-    scores=benchmark()
+    users=user_snapshot(Path(__file__).resolve().parent.parent)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact',scores),encoding='utf-8')
+            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact',users),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
