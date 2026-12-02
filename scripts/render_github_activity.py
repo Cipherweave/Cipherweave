@@ -83,26 +83,14 @@ def span(a,b):
     short = lambda d: f'{d:%b} {d.day}'
     return short(a) if a==b else f'{short(a)} – {short(b)}'
 
-def user_snapshot(root):
-    path = root / 'resources' / 'activity' / 'cavalry-users.json'
-    if not path.is_file():
-        return None
-    data = json.loads(path.read_text(encoding='utf-8'))
-    n = data['registered_accounts']
-    d = date.fromisoformat(data['as_of'])
-    if type(n) is not int or n < 0 or d > date.today():
-        raise ValueError('Invalid aggregate account snapshot')
-    return n,d
-
-def draw(days, repos, colors, mobile, users):
+def draw(days, repos, colors, mobile):
     c = colors
-    W, H = (400, 1246) if mobile else (820, 665)
+    W, H = (400, 1070) if mobile else (820, 580)
     split = 446
-    top = 263
-    panels = ([(0,0,W,218),(0,218,W,224),(0,442,W,204),(0,646,W,200),(0,846,W,200),(0,1046,W,200)]
+    top = 322
+    panels = ([(0,0,W,254),(0,254,W,260),(0,514,W,280),(0,794,W,276)]
               if mobile else [(0,0,split,top),(split,0,W-split,top),
-                              (0,top,split,465-top),(split,top,W-split,465-top),
-                              (0,465,split,200),(split,465,W-split,200)])
+                              (0,top,split,H-top),(split,top,W-split,H-top)])
     end = max(d for d,_ in days)
     counts = dict(days)
     start = end - timedelta(days=363)
@@ -156,7 +144,7 @@ def draw(days, repos, colors, mobile, users):
     label(14,73,str(active),29,660)
     label(14,91,'Active days',11,500,True)
     dx = (w-50)/26
-    dy = 11.5 if mobile else 15
+    dy = 15 if mobile else 20
     for j,name in ((1,'M'),(3,'W'),(5,'F')):
         label(14,123+j*dy,name,9,550,True)
     for day,i,j in cells:
@@ -185,7 +173,7 @@ def draw(days, repos, colors, mobile, users):
     label(w-14,73,f'{current} days',24,660,False,'end')
     label(w-14,90,'Current streak',10,500,True,'end')
     for i,run in enumerate(rows):
-        y=115+i*19
+        y=133+i*24
         n=duration(run)
         label(14,y,span(*run),10,500)
         rect(130,y-8,w-172,6,c['grid'],2)
@@ -198,60 +186,31 @@ def draw(days, repos, colors, mobile, users):
     if len(entries)>5:
         entries=entries[:5]+[('Other',sum(n for _,n in entries[5:]))]
     n_repo=sum(langs.values())
-    center_x, center_y, radius = 78,121,49
+    center_x, center_y, radius = 91,148,65
     circumference=2*math.pi*radius
-    add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{c["grid"]}" stroke-width="12"/>')
+    add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{c["grid"]}" stroke-width="15"/>')
     offset=0
     for i,(lang,n) in enumerate(entries):
         length=n/n_repo*circumference
         visible=min(circumference,max(0,length-(1.8 if len(entries)>1 else 0)))
         col=c['palette'][i]
-        add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{col}" stroke-width="12" stroke-dasharray="{visible:.2f} {circumference-visible:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {center_x} {center_y})"/>')
+        add(f'<circle cx="{center_x}" cy="{center_y}" r="{radius}" fill="none" stroke="{col}" stroke-width="15" stroke-dasharray="{visible:.2f} {circumference-visible:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {center_x} {center_y})"/>')
         offset+=length
-        y=121+(i-(len(entries)-1)/2)*19
-        add(f'<circle cx="163" cy="{y-4:g}" r="3.5" fill="{col}"/>')
-        label(175,y,lang,12,500)
+        y=148+(i-(len(entries)-1)/2)*23
+        add(f'<circle cx="183" cy="{y-4:g}" r="3.5" fill="{col}"/>')
+        label(195,y,lang,12,500)
         label(w-15,y,n,12,600,False,'end')
-    label(center_x,125,n_repo,26,660,False,'middle')
-    label(center_x,143,'repos',11,500,True,'middle')
+    label(center_x,152,n_repo,30,660,False,'middle')
+    label(center_x,170,'repos',11,500,True,'middle')
 
     add('</g>')
 
-    w,h = panel(4,'Active days by weekday','52 WEEKS')
-    day_names=('Mon','Tue','Wed','Thu','Fri','Sat','Sun')
-    day_counts=Counter(d.weekday() for d,n in days if d>=start and n>0)
-    left,right,baseline=29,w-19,160
-    peak=52
-    for mark in (0,13,26,39,52):
-        yy=baseline-mark*1.89
-        line(left,yy,right,yy,c['grid'])
-        label(left-5,yy+3,mark,9,500,True,'end')
-    interval=(right-left)/7
-    for i,name in enumerate(day_names):
-        x=left+(i+.5)*interval
-        n=day_counts[i]
-        yy=baseline-n*1.89
-        rect(x-10,yy,20,n*1.89,c['accent'],2)
-        label(x,yy-6,n,10,650,False,'middle')
-        label(x,181,name,10,500,True,'middle')
-    add('</g>')
-
-    w,h = panel(5,'Cavalry users','')
-    if users is None:
-        label(w/2,117,'—',32,600,True,'middle')
-    else:
-        n,d=users
-        label(w/2,115,f'{n:,}',42,650,False,'middle')
-        label(w/2,137,'Registered accounts',11,500,True,'middle')
-        label(w/2,157,f'As of {d:%b} {d.day}, {d.year}',10,500,True,'middle')
-    add('</g>')
     if mobile:
-        for y in (218,442,646,846,1046):
+        for y in (254,514,794):
             line(0,y+.5,W,y+.5,c['line'])
     else:
         line(split+.5,0,split+.5,H,c['line'])
         line(0,top+.5,W,top+.5,c['line'])
-        line(0,465.5,W,465.5,c['line'])
 
     add('</svg>')
     return '\n'.join(out)+'\n'
@@ -264,10 +223,9 @@ def main():
     html,repos=get_data(os.getenv('GH_TOKEN',''))
     days=Calendar(html).series()
     args.out.mkdir(parents=True,exist_ok=True)
-    users=user_snapshot(Path(__file__).resolve().parent.parent)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact',users),encoding='utf-8')
+            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact'),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
