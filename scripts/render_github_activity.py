@@ -8,6 +8,7 @@ import json
 import math
 import re
 from pathlib import Path
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 OWNER = 'Cipherweave'
@@ -83,11 +84,26 @@ def span(a,b):
     short = lambda d: f'{d:%b} {d.day}'
     return short(a) if a==b else f'{short(a)} – {short(b)}'
 
-def draw(days, repos, colors, mobile):
+def pull_request_outcomes(token):
+    api='https://api.github.com/search/issues'
+    base=f'author:{OWNER} is:pr is:public'
+    def count(state):
+        query=urlencode({'q':f'{base} {state}'.strip(),'per_page':1})
+        data=json.loads(request(f'{api}?{query}',token,True))
+        if data.get('incomplete_results'):
+            raise ValueError('GitHub pull request search is incomplete')
+        return int(data['total_count'])
+    total, merged, opened = (count(state) for state in ('','is:merged','is:open'))
+    closed=total-merged-opened
+    if min(merged,opened,closed)<0:
+        raise ValueError('GitHub pull request totals disagree')
+    return [('Merged',merged),('Open',opened),('Closed unmerged',closed)]
+
+def draw(days, repos, colors, mobile, pull_requests):
     c = colors
-    W, H = (400, 1070) if mobile else (820, 580)
+    W, H = (400, 1070) if mobile else (820, 510)
     split = 446
-    top = 322
+    top = 252
     panels = ([(0,0,W,254),(0,254,W,260),(0,514,W,280),(0,794,W,276)]
               if mobile else [(0,0,split,top),(split,0,W-split,top),
                               (0,top,split,H-top),(split,top,W-split,H-top)])
@@ -95,6 +111,8 @@ def draw(days, repos, colors, mobile):
     counts = dict(days)
     start = end - timedelta(days=363)
     total = sum(n for d,n in days if d >= start)
+    runs = streaks([(d,n) for d,n in days if d >= start])
+    current=(runs[-1][1]-runs[-1][0]).days+1 if runs and (end-runs[-1][1]).days<=1 else 0
     langs = Counter(r.get('language') or 'Unclassified' for r in repos if not r['fork'])
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*2}" height="{H*2}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
            '<title id="title">GitHub activity</title>',
@@ -143,8 +161,10 @@ def draw(days, repos, colors, mobile):
     active=sum(bool(counts.get(day)) for day,_,_ in cells if day<=end)
     label(14,73,str(active),29,660)
     label(14,91,'Active days',11,500,True)
+    label(w-14,73,f'{current} days',25,660,False,'end')
+    label(w-14,91,'Current streak',11,500,True,'end')
     dx = (w-50)/26
-    dy = 15 if mobile else 20
+    dy = dx
     for j,name in ((1,'M'),(3,'W'),(5,'F')):
         label(14,123+j*dy,name,9,550,True)
     for day,i,j in cells:
@@ -152,7 +172,7 @@ def draw(days, repos, colors, mobile):
         n=counts.get(day,0)
         level=0 if not n else 1 if n<5 else 2 if n<15 else 3 if n<50 else 4
         x,y=34+i*dx,114+j*dy
-        rect(x,y,dx-2,dy-2.4,c['levels'][level],1.5)
+        rect(x,y,dx-2,dx-2,c['levels'][level],1.5)
         if j==0 and (i==0 or 1<=day.day<=7) and (i<23 or day.day<=3):
             label(x,108,day.strftime('%b'),10,500,True)
 
@@ -162,23 +182,27 @@ def draw(days, repos, colors, mobile):
     label(w-14,h-15,'50+',10,500,True,'end')
     add('</g>')
 
-    w,h = panel(3,'Contribution streaks','52 WEEKS')
-    runs = streaks([(d,n) for d,n in days if d >= start])
-    duration = lambda run: (run[1]-run[0]).days + 1
-    rows=sorted(runs,key=lambda run:(duration(run),run[1]),reverse=True)[:4]
-    best=duration(rows[0]) if rows else 0
-    current=duration(runs[-1]) if runs and (end-runs[-1][1]).days<=1 else 0
-    label(14,73,f'{best} days',26,660)
-    label(14,90,'Longest streak',10,500,True)
-    label(w-14,73,f'{current} days',24,660,False,'end')
-    label(w-14,90,'Current streak',10,500,True,'end')
-    for i,run in enumerate(rows):
-        y=133+i*24
-        n=duration(run)
-        label(14,y,span(*run),10,500)
-        rect(130,y-8,w-172,6,c['grid'],2)
-        rect(130,y-8,(w-172)*n/best,6,c['accent'],2)
-        label(w-14,y,n,11,600,False,'end')
+    w,h = panel(3,'Pull request outcomes','PUBLIC')
+    px,py,pr=91,148,65
+    n_pr=sum(n for _,n in pull_requests)
+    full=2*math.pi*pr
+    add(f'<circle cx="{px}" cy="{py}" r="{pr}" fill="none" stroke="{c["grid"]}" stroke-width="15"/>')
+    used=0
+    palette=(c['palette'][1],c['accent'],c['mute'])
+    positive=sum(n>0 for _,n in pull_requests)
+    for i,(name,n) in enumerate(pull_requests):
+        color=palette[i]
+        if n:
+            segment=full*n/n_pr
+            length=segment if positive==1 else max(0,segment-2)
+            add(f'<circle cx="{px}" cy="{py}" r="{pr}" fill="none" stroke="{color}" stroke-width="15" stroke-dasharray="{length:.2f} {full-length:.2f}" stroke-dashoffset="{-used:.2f}" transform="rotate(-90 {px} {py})"/>')
+            used+=segment
+        y=128+i*24
+        add(f'<circle cx="183" cy="{y-4:g}" r="3.5" fill="{color}"/>')
+        label(195,y,name,12,500)
+        label(w-15,y,n,12,600,False,'end')
+    label(px,152,n_pr,30,660,False,'middle')
+    label(px,170,'PRs',11,500,True,'middle')
     add('</g>')
 
     w,h = panel(2,'Repository languages','PUBLIC REPOS')
@@ -220,12 +244,15 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--out',type=Path,default=Path('resources/activity'))
     args=p.parse_args()
-    html,repos=get_data(os.getenv('GH_TOKEN',''))
+    token=os.getenv('GH_TOKEN','')
+    html,repos=get_data(token)
+    pull_requests=pull_request_outcomes(token)
+    print('Public pull request counts:',pull_requests)
     days=Calendar(html).series()
     args.out.mkdir(parents=True,exist_ok=True)
     for theme,colors in [('light',LIGHT),('dark',DARK)]:
         for size in ('wide','compact'):
-            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact'),encoding='utf-8')
+            (args.out/f'{theme}-{size}.svg').write_text(draw(days,repos,colors,size=='compact',pull_requests),encoding='utf-8')
     print(f'Generated 4 variants through {days[-1][0]}.')
 
 if __name__=='__main__':
